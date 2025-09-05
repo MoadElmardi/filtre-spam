@@ -1,12 +1,16 @@
 import pandas as pd
 
-# Charger le fichier contenant les guillemets
-df = pd.read_csv("data/spam_ascii_quoted.csv")
+# Nom du fichier d'entrée et sortie
+input_file = "data/spam_ascii.csv"
+output_file = "data/spam_ascii_min.csv"
 
-# Supprimer tous les guillemets de chaque message
-df["ascii_message"] = df["ascii_message"].apply(lambda x: x.replace('"', ''))
+# Lire le CSV
+df = pd.read_csv(input_file, dtype=str)  # dtype=str pour garder tout en texte
 
-# Sauvegarder le résultat dans un nouveau fichier
-df.to_csv("data/spam_ascii_clean.csv", index=False)
+# Tout mettre en minuscules
+df = df.applymap(lambda x: x.lower() if isinstance(x, str) else x)
 
-print("Fichier 'spam_ascii_clean.csv' généré sans guillemets.")
+# Sauvegarder le CSV
+df.to_csv(output_file, index=False)
+
+print(f"Fichier sauvegardé : {output_file}")

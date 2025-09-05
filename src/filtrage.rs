@@ -5,28 +5,23 @@ use tfhe::{ConfigBuilder, generate_keys, set_server_key, FheAsciiString};
 use tfhe::prelude::*;
 
 pub fn main() {
+    let time = std::time::Instant::now(); 
     let config = ConfigBuilder::default().build();
     let (cks, sks) = generate_keys(config);
 
     set_server_key(sks);
 
     let keywords = vec![
-        FheAsciiString::try_encrypt("spam", &cks).unwrap(),
-        FheAsciiString::try_encrypt("offer", &cks).unwrap(),
-        FheAsciiString::try_encrypt("click", &cks).unwrap(),
-        FheAsciiString::try_encrypt("win", &cks).unwrap(),
         FheAsciiString::try_encrypt("free", &cks).unwrap(),
+        FheAsciiString::try_encrypt("win", &cks).unwrap(),
         FheAsciiString::try_encrypt("urgent", &cks).unwrap(),
-        FheAsciiString::try_encrypt("limited", &cks).unwrap(),
-        FheAsciiString::try_encrypt("exclusive", &cks).unwrap(),
-        FheAsciiString::try_encrypt("act now", &cks).unwrap(),
-        FheAsciiString::try_encrypt("risk-free", &cks).unwrap(),
-        FheAsciiString::try_encrypt("guaranteed", &cks).unwrap(),
-        FheAsciiString::try_encrypt("money-back", &cks).unwrap(),
+        FheAsciiString::try_encrypt("award", &cks).unwrap(),
+        FheAsciiString::try_encrypt("congrat", &cks).unwrap(),
+        FheAsciiString::try_encrypt("claim", &cks).unwrap(),
         FheAsciiString::try_encrypt("cash", &cks).unwrap(),
     ];
 
-    let file = File::open("data/spam_ascii.csv").expect("Failed to open file");
+    let file = File::open("data/spam_ascii_min.csv").expect("Failed to open file");
     let mut rdr = Reader::from_reader(file);
 
     let mut total = 0;
@@ -53,10 +48,13 @@ pub fn main() {
         if is_spam == (record.get(0).unwrap() == "spam") {
             correct += 1;
         }
+        println!("Time taken for record: {:?}", time.elapsed());
     }
 
     let ham = total - spam;
 
     println!("Total: {}, Correct: {}, Accuracy: {:.2}%", total, correct, (correct as f64 / total as f64) * 100.0);
     println!("Spam: {:.2}%, Ham: {:.2}%", (spam as f64 / total as f64) * 100.0, (ham as f64 / total as f64) * 100.0);
+
+    println!("Time taken: {:?}", time.elapsed());
 }
